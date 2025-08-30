@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Website Feedback</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #000000, #0f2027, #2c5364);
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Container with glass effect */
+    .container {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      padding: 30px;
+      border-radius: 25px;
+      width: 400px;
+      text-align: center;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+      animation: fadeIn 1s ease;
+    }
+
+    h1 {
+      margin-bottom: 15px;
+      font-size: 26px;
+      color: #00f2fe;
+      text-shadow: 0 0 8px rgba(0, 242, 254, 0.6);
+    }
+
+    .stars {
+      display: flex;
+      justify-content: center;
+      margin: 20px 0;
+      gap: 12px;
+    }
+
+    .star {
+      font-size: 34px;
+      cursor: pointer;
+      color: gray;
+      transition: transform 0.25s, color 0.25s, text-shadow 0.25s;
+    }
+
+    .star:hover {
+      transform: scale(1.3) rotate(-10deg);
+      color: #ffd700;
+      text-shadow: 0 0 15px #ffd700;
+    }
+
+    .star.selected {
+      color: gold;
+      transform: scale(1.2);
+      text-shadow: 0 0 15px gold;
+    }
+
+    .emoji {
+      font-size: 40px;
+      margin-top: 10px;
+      min-height: 40px;
+      transition: transform 0.3s ease;
+    }
+
+    .emoji.pop {
+      transform: scale(1.3);
+    }
+
+    textarea {
+      width: 100%;
+      padding: 14px;
+      border-radius: 12px;
+      border: none;
+      resize: none;
+      font-size: 15px;
+      margin-top: 15px;
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+      outline: none;
+      box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.3);
+    }
+
+    textarea::placeholder {
+      color: #ccc;
+    }
+
+    button {
+      margin-top: 18px;
+      padding: 14px;
+      width: 100%;
+      background: linear-gradient(90deg, #00f2fe, #4facfe);
+      border: none;
+      color: white;
+      border-radius: 14px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+      transition: transform 0.25s, background 0.3s;
+      box-shadow: 0 5px 18px rgba(0, 242, 254, 0.4);
+    }
+
+    button:hover {
+      transform: translateY(-2px) scale(1.05);
+      background: linear-gradient(90deg, #4facfe, #00f2fe);
+    }
+
+    .logout-btn {
+      margin-top: 12px;
+      background: #ff4d4d;
+      box-shadow: 0 5px 18px rgba(255, 77, 77, 0.4);
+    }
+
+    .status {
+      margin-top: 12px;
+      font-size: 14px;
+      font-weight: bold;
+      min-height: 20px;
+    }
+
+    .success { color: #4CAF50; }
+    .error { color: #FF5252; }
+    .warning { color: #FFC107; }
+
+    .user-info {
+      margin-bottom: 12px;
+      font-size: 15px;
+      color: #ddd;
+    }
+
+    /* Fade animation */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🌟 Feedback Form</h1>
+    <p class="user-info" id="welcomeUser">Checking login...</p>
+    <div class="stars" id="stars"></div>
+    <div class="emoji" id="emoji"></div>
+    <textarea id="comment" placeholder="💬 Write your feedback..."></textarea>
+    <button onclick="submitFeedback()">Submit Feedback</button>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+    <p class="status" id="status"></p>
+  </div>
+
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+
+  <script>
+    // Firebase Config
+    const firebaseConfig = {
+      apiKey: "AIzaSyBR951RfL9K9GlgBwD4WuHxjt1VuAGyWgE",
+      authDomain: "seerror-40746.firebaseapp.com",
+      projectId: "seerror-40746",
+      storageBucket: "seerror-40746.appspot.com",
+      messagingSenderId: "377048979292",
+      appId: "1:377048979292:web:6bd80a1d74b3e34c311399",
+      measurementId: "G-BFCF9FT3HY"
+    };
+    firebase.initializeApp(firebaseConfig);
+
+    const db = firebase.firestore();
+    const auth = firebase.auth();
+
+    // Redirect if not logged in
+    auth.onAuthStateChanged(user => {
+      if (!user) {
+        window.location.href = "login.html";
+      } else {
+        document.getElementById("welcomeUser").innerText = "👋 Welcome, " + user.email;
+      }
+    });
+
+    // Logout
+    function logout() {
+      auth.signOut().then(() => {
+        window.location.href = "login.html";
+      });
+    }
+
+    // Feedback form
+    const starsContainer = document.getElementById("stars");
+    const emoji = document.getElementById("emoji");
+    const stars = [];
+    let selectedRating = 0;
+
+    const emojis = ["😡", "☹️", "😐", "😊", "😍"];
+
+    for (let i = 1; i <= 5; i++) {
+      const star = document.createElement("span");
+      star.classList.add("star");
+      star.innerHTML = "★";
+      star.addEventListener("click", () => selectRating(i));
+      starsContainer.appendChild(star);
+      stars.push(star);
+    }
+
+    function selectRating(rating) {
+      selectedRating = rating;
+      stars.forEach((star, idx) => {
+        star.classList.toggle("selected", idx < rating);
+      });
+      emoji.innerText = emojis[rating - 1] || "";
+      emoji.classList.add("pop");
+      setTimeout(() => emoji.classList.remove("pop"), 300);
+    }
+
+    function submitFeedback() {
+      const comment = document.getElementById("comment").value;
+      const status = document.getElementById("status");
+
+      if (!selectedRating || !comment) {
+        status.innerText = "⚠️ Please select a rating and add a comment!";
+        status.className = "status warning";
+        fadeOutStatus();
+        return;
+      }
+
+      const user = auth.currentUser;
+      if (!user) {
+        window.location.href = "login.html";
+        return;
+      }
+
+      db.collection("website_feedback").add({
+        rating: Number(selectedRating),
+        comment: comment,
+        userEmail: user.email,
+        userId: user.uid,
+        timestamp: new Date()
+      }).then(() => {
+        status.innerText = "✅ Thank you for your feedback!";
+        status.className = "status success";
+        document.getElementById("comment").value = "";
+        stars.forEach(s => s.classList.remove("selected"));
+        emoji.innerText = "";
+        selectedRating = 0;
+        fadeOutStatus();
+      }).catch(err => {
+        status.innerText = "❌ " + err.message;
+        status.className = "status error";
+        fadeOutStatus();
+      });
+    }
+
+    function fadeOutStatus() {
+      setTimeout(() => {
+        document.getElementById("status").innerText = "";
+      }, 3000);
+    }
+  </script>
+</body>
+</html>

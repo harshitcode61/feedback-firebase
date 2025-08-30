@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login / Signup - Seerror</title>
+  <style>
+    body {
+      background: #000;
+      color: #fff;
+      font-family: 'Segoe UI', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .login-box {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 2rem;
+      border-radius: 15px;
+      text-align: center;
+      border: 1px solid #00ff88;
+      width: 320px;
+    }
+    input, button {
+      margin: 10px 0;
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      width: 100%;
+    }
+    input {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+    }
+    button {
+      background: linear-gradient(45deg, #00ff88, #00b4d8);
+      color: #000;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .switch-link {
+      margin-top: 10px;
+      cursor: pointer;
+      color: #00ff88;
+      display: block;
+    }
+    #status {
+      margin-top: 10px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-box">
+    <h2 id="form-title">Login</h2>
+    <input type="email" id="email" placeholder="Enter your email" />
+    <input type="password" id="password" placeholder="Enter your password" />
+    <button onclick="login()" id="loginBtn">Login</button>
+    <button onclick="signup()" style="display:none;" id="signupBtn">Sign Up</button>
+    <p id="status"></p>
+    <span class="switch-link" onclick="toggleForm()">Don't have an account? Sign up</span>
+  </div>
+
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBR951RfL9K9GlgBwD4WuHxjt1VuAGyWgE",
+      authDomain: "seerror-40746.firebaseapp.com",
+      projectId: "seerror-40746",
+      storageBucket: "seerror-40746.appspot.com", // ✅ fixed
+      messagingSenderId: "377048979292",
+      appId: "1:377048979292:web:6bd80a1d74b3e34c311399",
+      measurementId: "G-BFCF9FT3HY"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+
+    // Login
+    function login() {
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+      const status = document.getElementById("status");
+
+      if (!email || !password) {
+        status.innerText = "⚠️ Enter email and password";
+        return;
+      }
+
+      auth.signInWithEmailAndPassword(email, password)
+        .then(() => {
+          status.innerText = "✅ Logged in!";
+          setTimeout(() => {
+            window.location.href = "index.html"; // redirect after login
+          }, 1000);
+        })
+        .catch(err => {
+          status.innerText = "❌ " + err.message;
+        });
+    }
+
+    // Signup
+    function signup() {
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+      const status = document.getElementById("status");
+
+      if (!email || !password) {
+        status.innerText = "⚠️ Enter email and password";
+        return;
+      }
+      if (password.length < 6) {
+        status.innerText = "⚠️ Password must be at least 6 characters";
+        return;
+      }
+
+      auth.createUserWithEmailAndPassword(email, password)
+        .then(() => {
+          status.innerText = "✅ Account created! Please login.";
+          setTimeout(() => {
+            toggleForm(); // switch back to login form
+            // keep the email filled for convenience
+            document.getElementById("email").value = email;
+            document.getElementById("password").value = "";
+          }, 1500);
+        })
+        .catch(err => {
+          status.innerText = "❌ " + err.message;
+        });
+    }
+
+    // Toggle between login/signup
+    function toggleForm() {
+      const title = document.getElementById("form-title");
+      const loginBtn = document.getElementById("loginBtn");
+      const signupBtn = document.getElementById("signupBtn");
+      const switchText = document.querySelector(".switch-link");
+      const status = document.getElementById("status");
+
+      status.innerText = ""; // clear messages when switching
+
+      if (title.innerText === "Login") {
+        title.innerText = "Sign Up";
+        loginBtn.style.display = "none";
+        signupBtn.style.display = "block";
+        switchText.innerText = "Already have an account? Login";
+      } else {
+        title.innerText = "Login";
+        loginBtn.style.display = "block";
+        signupBtn.style.display = "none";
+        switchText.innerText = "Don't have an account? Sign up";
+      }
+    }
+  </script>
+</body>
+</html>
